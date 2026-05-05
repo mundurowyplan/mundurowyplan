@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MundurowyPlan.pl – AI Trening do Służb Mundurowych</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --olive: #4a5c3a;
+    --olive-light: #6b7c5a;
+    --cream: #f5f0e8;
+    --dark: #1a1a16;
+    --mid: #2c2c26;
+    --accent: #c8a84b;
+    --red: #c0392b;
+    --text: #e8e4dc;
+    --muted: #7a7a6a;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–dark);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+overflow-x: hidden;
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before {
+content: ‘’;
+position: fixed; inset: 0;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘noise’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23noise)’ opacity=‘0.04’/%3E%3C/svg%3E”);
+pointer-events: none; z-index: 999; opacity: 0.4;
+}
+
+/* ── HERO ── */
+.hero {
+min-height: 100vh;
+display: flex; flex-direction: column;
+align-items: center; justify-content: center;
+text-align: center;
+padding: 60px 24px;
+position: relative;
+background: radial-gradient(ellipse 80% 60% at 50% 0%, #3a4a2a44 0%, transparent 70%),
+radial-gradient(ellipse 40% 40% at 80% 80%, #c8a84b11 0%, transparent 60%);
+}
+
+.hero::after {
+content: ‘’;
+position: absolute; bottom: 0; left: 0; right: 0;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(–olive-light), transparent);
+}
+
+.badge {
+display: inline-block;
+background: var(–olive);
+color: var(–cream);
+font-size: 11px;
+font-weight: 600;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+padding: 6px 18px;
+border-radius: 2px;
+margin-bottom: 32px;
+animation: fadeDown 0.6s ease both;
+}
+
+.hero h1 {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: clamp(52px, 12vw, 110px);
+line-height: 0.9;
+letter-spacing: 0.02em;
+margin-bottom: 24px;
+animation: fadeDown 0.6s 0.1s ease both;
+}
+
+.hero h1 span { color: var(–accent); }
+
+.hero p {
+font-size: clamp(16px, 2.5vw, 20px);
+color: var(–muted);
+max-width: 560px;
+line-height: 1.7;
+margin-bottom: 48px;
+animation: fadeDown 0.6s 0.2s ease both;
+}
+
+.services-row {
+display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+margin-bottom: 56px;
+animation: fadeDown 0.6s 0.3s ease both;
+}
+
+.service-tag {
+background: var(–mid);
+border: 1px solid #3a3a30;
+border-radius: 4px;
+padding: 8px 16px;
+font-size: 13px;
+font-weight: 500;
+display: flex; align-items: center; gap: 8px;
+}
+
+/* ── PAYWALL CARD ── */
+.paywall-card {
+background: var(–mid);
+border: 1px solid #3a3a30;
+border-radius: 12px;
+padding: 40px 36px;
+max-width: 460px;
+width: 100%;
+animation: fadeUp 0.7s 0.4s ease both;
+position: relative;
+overflow: hidden;
+}
+
+.paywall-card::before {
+content: ‘’;
+position: absolute; top: 0; left: 0; right: 0; height: 2px;
+background: linear-gradient(90deg, var(–olive), var(–accent), var(–olive));
+}
+
+.price-tag {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 64px;
+color: var(–accent);
+line-height: 1;
+margin-bottom: 4px;
+}
+
+.price-label {
+font-size: 13px;
+color: var(–muted);
+margin-bottom: 28px;
+letter-spacing: 0.05em;
+}
+
+.features {
+list-style: none;
+margin-bottom: 32px;
+text-align: left;
+}
+
+.features li {
+padding: 10px 0;
+border-bottom: 1px solid #3a3a30;
+font-size: 15px;
+display: flex; align-items: center; gap: 12px;
+color: #c8c4bc;
+}
+
+.features li:last-child { border-bottom: none; }
+.features li .check { color: var(–accent); font-size: 16px; flex-shrink: 0; }
+
+.btn-pay {
+display: block; width: 100%;
+background: var(–accent);
+color: var(–dark);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 16px;
+font-weight: 700;
+letter-spacing: 0.05em;
+padding: 18px;
+border: none; border-radius: 8px;
+cursor: pointer;
+text-decoration: none;
+text-align: center;
+transition: transform 0.15s, box-shadow 0.15s;
+margin-bottom: 16px;
+}
+
+.btn-pay:hover {
+transform: translateY(-2px);
+box-shadow: 0 8px 32px rgba(200,168,75,0.35);
+}
+
+.unlock-section {
+border-top: 1px solid #3a3a30;
+padding-top: 20px;
+margin-top: 8px;
+}
+
+.unlock-label {
+font-size: 12px;
+color: var(–muted);
+margin-bottom: 10px;
+letter-spacing: 0.05em;
+text-transform: uppercase;
+}
+
+.unlock-row {
+display: flex; gap: 8px;
+}
+
+.unlock-input {
+flex: 1;
+background: var(–dark);
+border: 1px solid #3a3a30;
+border-radius: 6px;
+padding: 11px 14px;
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+outline: none;
+transition: border-color 0.2s;
+}
+
+.unlock-input:focus { border-color: var(–accent); }
+
+.btn-unlock {
+background: var(–olive);
+color: var(–cream);
+border: none; border-radius: 6px;
+padding: 11px 20px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+font-weight: 600;
+cursor: pointer;
+transition: background 0.2s;
+white-space: nowrap;
+}
+
+.btn-unlock:hover { background: var(–olive-light); }
+
+.error-msg {
+color: #e74c3c;
+font-size: 13px;
+margin-top: 8px;
+display: none;
+}
+
+/* ── HOW IT WORKS ── */
+.section {
+padding: 80px 24px;
+max-width: 900px;
+margin: 0 auto;
+}
+
+.section-label {
+font-size: 11px;
+letter-spacing: 0.25em;
+text-transform: uppercase;
+color: var(–accent);
+margin-bottom: 16px;
+}
+
+.section h2 {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: clamp(36px, 6vw, 60px);
+line-height: 1;
+margin-bottom: 48px;
+}
+
+.steps {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+gap: 24px;
+}
+
+.step {
+background: var(–mid);
+border: 1px solid #3a3a30;
+border-radius: 10px;
+padding: 28px 24px;
+position: relative;
+}
+
+.step-num {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 48px;
+color: #3a3a30;
+line-height: 1;
+margin-bottom: 12px;
+}
+
+.step h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.step p { font-size: 14px; color: var(–muted); line-height: 1.6; }
+
+/* ── GENERATOR (hidden initially) ── */
+#generator {
+display: none;
+padding: 60px 24px;
+max-width: 720px;
+margin: 0 auto;
+}
+
+#generator.visible { display: block; }
+
+.gen-header {
+text-align: center;
+margin-bottom: 48px;
+}
+
+.gen-header h2 {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: clamp(36px, 6vw, 56px);
+margin-bottom: 8px;
+}
+
+.gen-header p { color: var(–muted); font-size: 15px; }
+
+.form-group { margin-bottom: 20px; }
+
+.form-label {
+display: block;
+font-size: 11px;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+color: var(–muted);
+margin-bottom: 10px;
+}
+
+.form-input {
+width: 100%;
+background: var(–mid);
+border: 1px solid #3a3a30;
+border-radius: 8px;
+padding: 14px 16px;
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 16px;
+outline: none;
+transition: border-color 0.2s;
+}
+
+.form-input:focus { border-color: var(–accent); }
+
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.btn-choice {
+flex: 1; min-width: 80px;
+padding: 12px 8px;
+background: var(–mid);
+border: 2px solid #3a3a30;
+border-radius: 8px;
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+font-weight: 500;
+cursor: pointer;
+transition: all 0.2s;
+text-align: center;
+}
+
+.btn-choice.active {
+border-color: var(–accent);
+background: rgba(200,168,75,0.12);
+color: var(–accent);
+}
+
+.service-btn {
+flex: 1; min-width: 120px;
+padding: 16px 12px;
+background: var(–mid);
+border: 2px solid #3a3a30;
+border-radius: 10px;
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.2s;
+text-align: center;
+}
+
+.service-btn.active { border-color: var(–olive-light); background: rgba(74,92,58,0.25); }
+
+.divider {
+border: none;
+border-top: 1px solid #3a3a30;
+margin: 32px 0;
+}
+
+.btn-generate {
+width: 100%;
+background: var(–olive);
+color: var(–cream);
+border: none; border-radius: 10px;
+padding: 20px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 17px;
+font-weight: 700;
+cursor: pointer;
+transition: all 0.2s;
+letter-spacing: 0.03em;
+}
+
+.btn-generate:hover:not(:disabled) {
+background: var(–olive-light);
+transform: translateY(-2px);
+}
+
+.btn-generate:disabled { opacity: 0.5; cursor: wait; }
+
+.spinner {
+display: inline-block;
+width: 18px; height: 18px;
+border: 2px solid rgba(255,255,255,0.3);
+border-top-color: #fff;
+border-radius: 50%;
+animation: spin 0.8s linear infinite;
+vertical-align: middle;
+margin-right: 10px;
+}
+
+/* ── PLAN OUTPUT ── */
+#plan-output { margin-top: 40px; }
+
+.plan-header {
+background: linear-gradient(135deg, rgba(74,92,58,0.3), rgba(200,168,75,0.1));
+border: 1px solid rgba(74,92,58,0.5);
+border-radius: 12px;
+padding: 28px;
+margin-bottom: 24px;
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+flex-wrap: wrap;
+gap: 20px;
+}
+
+.plan-chance {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 52px;
+color: var(–accent);
+line-height: 1;
+}
+
+.plan-chance-label { font-size: 11px; color: var(–muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+.weakness-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+.weakness-tag {
+background: rgba(192,57,43,0.15);
+border: 1px solid rgba(192,57,43,0.3);
+border-radius: 4px;
+padding: 4px 12px;
+font-size: 12px;
+color: #e88;
+}
+
+.week-card {
+background: var(–mid);
+border: 1px solid #3a3a30;
+border-radius: 10px;
+margin-bottom: 14px;
+overflow: hidden;
+}
+
+.week-header {
+background: #252520;
+padding: 14px 20px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 8px;
+}
+
+.week-num {
+font-size: 11px;
+letter-spacing: 0.15em;
+color: var(–accent);
+font-weight: 700;
+text-transform: uppercase;
+}
+
+.week-phase { font-weight: 700; font-size: 16px; }
+.week-goal { font-size: 13px; color: var(–muted); }
+
+.week-body { padding: 16px 20px; }
+
+.training-block { margin-bottom: 18px; }
+.training-block:last-child { margin-bottom: 0; }
+
+.training-day {
+display: flex; align-items: center; gap: 10px;
+margin-bottom: 10px;
+}
+
+.day-badge {
+background: rgba(74,92,58,0.3);
+color: var(–olive-light);
+border-radius: 4px;
+padding: 3px 10px;
+font-size: 12px;
+font-weight: 700;
+letter-spacing: 0.05em;
+}
+
+.day-type { font-size: 13px; color: var(–muted); }
+
+.exercise-row {
+display: grid;
+grid-template-columns: 1fr auto auto auto;
+gap: 10px;
+padding: 8px 12px;
+background: rgba(255,255,255,0.03);
+border-radius: 6px;
+font-size: 13px;
+margin-bottom: 5px;
+align-items: center;
+}
+
+.ex-name { font-weight: 600; }
+.ex-series { color: var(–muted); }
+.ex-reps { color: var(–accent); font-weight: 700; }
+.ex-rest { color: #555; font-size: 12px; }
+
+.tips-card {
+background: var(–mid);
+border: 1px solid #3a3a30;
+border-radius: 10px;
+padding: 24px;
+margin-bottom: 14px;
+}
+
+.tips-title {
+font-size: 11px;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+color: var(–accent);
+margin-bottom: 16px;
+}
+
+.tip-row {
+display: flex; gap: 12px;
+margin-bottom: 10px;
+font-size: 14px;
+color: #b8b4ac;
+line-height: 1.6;
+}
+
+.tip-num { color: var(–accent); font-weight: 700; flex-shrink: 0; }
+
+/* ── FOOTER ── */
+footer {
+text-align: center;
+padding: 40px 24px;
+border-top: 1px solid #3a3a30;
+color: var(–muted);
+font-size: 13px;
+}
+
+footer a { color: var(–accent); text-decoration: none; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeDown {
+from { opacity: 0; transform: translateY(-20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(24px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── PRICING CARDS ── */
+.pricing-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+gap: 16px;
+width: 100%;
+max-width: 760px;
+margin-bottom: 32px;
+}
+
+.pricing-card {
+background: var(–mid);
+border: 2px solid #3a3a30;
+border-radius: 12px;
+padding: 28px 22px;
+text-align: center;
+cursor: pointer;
+transition: all 0.25s;
+position: relative;
+overflow: hidden;
+}
+
+.pricing-card:hover { border-color: var(–olive-light); transform: translateY(-3px); }
+
+.pricing-card.featured {
+border-color: var(–accent);
+background: linear-gradient(160deg, rgba(200,168,75,0.08), var(–mid));
+}
+
+.pricing-badge {
+position: absolute; top: 12px; right: 12px;
+background: var(–accent); color: var(–dark);
+font-size: 10px; font-weight: 800;
+letter-spacing: 0.1em; text-transform: uppercase;
+padding: 3px 10px; border-radius: 20px;
+}
+
+.pricing-weeks {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 42px; color: var(–text); line-height: 1;
+margin-bottom: 4px;
+}
+
+.pricing-weeks span { font-size: 20px; color: var(–muted); }
+
+.pricing-price {
+font-size: 28px; font-weight: 800;
+color: var(–accent); margin-bottom: 16px;
+}
+
+.pricing-features {
+list-style: none; margin-bottom: 20px; text-align: left;
+}
+
+.pricing-features li {
+font-size: 13px; color: #b8b4ac;
+padding: 5px 0; display: flex; align-items: center; gap: 8px;
+border-bottom: 1px solid #3a3a3022;
+}
+
+.pricing-features li:last-child { border-bottom: none; }
+.pricing-features li .dot { color: var(–olive-light); font-size: 16px; flex-shrink: 0; }
+
+.btn-buy {
+display: block; width: 100%;
+background: var(–olive); color: var(–cream);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px; font-weight: 700;
+padding: 13px; border: none; border-radius: 8px;
+cursor: pointer; text-decoration: none; text-align: center;
+transition: all 0.2s;
+}
+
+.btn-buy:hover { background: var(–olive-light); }
+.pricing-card.featured .btn-buy { background: var(–accent); color: var(–dark); }
+.pricing-card.featured .btn-buy:hover { box-shadow: 0 6px 20px rgba(200,168,75,0.4); }
+
+/* ── DOWNLOAD BUTTON ── */
+.btn-download {
+display: inline-flex; align-items: center; gap: 10px;
+background: #252520;
+border: 2px solid var(–olive);
+color: var(–cream);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 15px; font-weight: 600;
+padding: 14px 28px; border-radius: 8px;
+cursor: pointer; transition: all 0.2s;
+text-decoration: none;
+}
+
+.btn-download:hover { background: var(–olive); transform: translateY(-2px); }
+
+/* ── SUCCESS BANNER ── */
+.success-banner {
+background: rgba(74,92,58,0.25);
+border: 1px solid var(–olive);
+border-radius: 8px;
+padding: 14px 20px;
+font-size: 14px;
+color: #afa;
+margin-bottom: 24px;
+display: none;
+}
+
+.success-banner.show { display: block; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 500px) {
+.paywall-card { padding: 28px 20px; }
+.exercise-row { grid-template-columns: 1fr auto auto; }
+.ex-rest { display: none; }
+}
+</style>
+
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     HERO + PAYWALL
+═══════════════════════════════════ -->
+
+<section class="hero" id="top">
+  <div class="badge">🎯 Generator AI · Służby Mundurowe</div>
+
+  <h1>ZDAJ<br><span>WF</span><br>NA 100%</h1>
+
+  <p>Spersonalizowany plan treningowy AI dopasowany do Twoich wyników, wieku i służby. Wojsko, Policja, Straż Pożarna.</p>
+
+  <div class="services-row">
+    <div class="service-tag">🪖 Wojsko (WP)</div>
+    <div class="service-tag">👮 Policja</div>
+    <div class="service-tag">🔥 Straż Pożarna</div>
+  </div>
+
+  <!-- PRICING CARDS -->
+
+  <div class="pricing-grid" id="paywallCard">
+
+```
+<!-- PLAN 4 tygodnie -->
+<div class="pricing-card">
+  <div class="pricing-weeks">4<span> tyg.</span></div>
+  <div class="pricing-price">9,90 zł</div>
+  <ul class="pricing-features">
+    <li><span class="dot">✦</span> Plan na 4 tygodnie</li>
+    <li><span class="dot">✦</span> 3 treningi/tydzień</li>
+    <li><span class="dot">✦</span> Ocena formy AI</li>
+    <li><span class="dot">✦</span> Pobierz jako PDF</li>
+  </ul>
+  <a href="https://buymeacoffee.com/TWOJA_NAZWA" target="_blank" class="btn-buy">
+    ☕ Kup za 9,90 zł
+  </a>
+</div>
+
+<!-- PLAN 8 tygodni – POLECANY -->
+<div class="pricing-card featured">
+  <div class="pricing-badge">Polecany</div>
+  <div class="pricing-weeks">8<span> tyg.</span></div>
+  <div class="pricing-price">19,80 zł</div>
+  <ul class="pricing-features">
+    <li><span class="dot">✦</span> Plan na 8 tygodni</li>
+    <li><span class="dot">✦</span> 3 treningi/tydzień</li>
+    <li><span class="dot">✦</span> Ocena formy AI</li>
+    <li><span class="dot">✦</span> Pobierz jako PDF</li>
+    <li><span class="dot">✦</span> Wskazówki dietetyczne</li>
+  </ul>
+  <a href="https://buymeacoffee.com/TWOJA_NAZWA" target="_blank" class="btn-buy">
+    ☕ Kup za 19,80 zł
+  </a>
+</div>
+
+<!-- PLAN 12 tygodni -->
+<div class="pricing-card">
+  <div class="pricing-weeks">12<span> tyg.</span></div>
+  <div class="pricing-price">29,70 zł</div>
+  <ul class="pricing-features">
+    <li><span class="dot">✦</span> Plan na 12 tygodni</li>
+    <li><span class="dot">✦</span> 3 treningi/tydzień</li>
+    <li><span class="dot">✦</span> Ocena formy AI</li>
+    <li><span class="dot">✦</span> Pobierz jako PDF</li>
+    <li><span class="dot">✦</span> Wskazówki dietetyczne</li>
+    <li><span class="dot">✦</span> Pełny program żywieniowy</li>
+  </ul>
+  <a href="https://buymeacoffee.com/TWOJA_NAZWA" target="_blank" class="btn-buy">
+    ☕ Kup za 29,70 zł
+  </a>
+</div>
+```
+
+  </div>
+
+  <!-- KROK 2: kod dostępu -->
+
+  <div class="paywall-card" style="max-width:460px;">
+    <div class="price-label" style="margin-bottom:16px;">Po płatności wpisz kod dostępu który otrzymasz w wiadomości</div>
+    <div class="unlock-section" style="border-top:none;padding-top:0;margin-top:0;">
+      <div class="unlock-label">Twój kod dostępu</div>
+      <div class="unlock-row">
+        <input type="text" class="unlock-input" id="codeInput" placeholder="np. MUNDUR-4TYG">
+        <button class="btn-unlock" onclick="unlock()">Odblokuj →</button>
+      </div>
+      <div class="error-msg" id="errorMsg">❌ Nieprawidłowy kod. Sprawdź wiadomość po płatności.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     HOW IT WORKS
+═══════════════════════════════════ -->
+
+<section class="section">
+  <div class="section-label">Jak to działa</div>
+  <h2>3 KROKI DO PLANU</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Kup dostęp</h3>
+      <p>Wybierz plan (4/8/12 tygodni) i zapłać przez Buy Me a Coffee. Otrzymasz kod dostępu w wiadomości.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Podaj swoje dane</h3>
+      <p>Wiek, waga, płeć, wybór służby i aktualne wyniki testów sprawnościowych.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>Odbierz plan AI</h3>
+      <p>W ciągu 30 sekund AI generuje kompletny, tygodniowy plan treningowy tylko dla Ciebie.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     GENERATOR (odblokowany)
+═══════════════════════════════════ -->
+
+<section id="generator">
+  <div class="gen-header">
+    <div class="success-banner show" id="successBanner">
+      ✅ Dostęp odblokowany! Wypełnij formularz i wygeneruj swój plan.
+    </div>
+    <h2>TWÓJ PLAN AI</h2>
+    <p>Wypełnij dane – im dokładniejsze, tym lepszy plan.</p>
+  </div>
+
+  <!-- FORMULARZ -->
+
+  <div class="form-group">
+    <label class="form-label">Służba</label>
+    <div class="btn-row">
+      <button class="service-btn active" onclick="setService(this,'Wojsko Polskie')">🪖 Wojsko (WP)</button>
+      <button class="service-btn" onclick="setService(this,'Policja')">👮 Policja</button>
+      <button class="service-btn" onclick="setService(this,'Straż Pożarna')">🔥 Straż</button>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+    <div class="form-group">
+      <label class="form-label">Wiek (lata)</label>
+      <input type="number" class="form-input" id="age" placeholder="np. 24">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Waga (kg)</label>
+      <input type="number" class="form-input" id="weight" placeholder="np. 80">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Płeć</label>
+    <div class="btn-row">
+      <button class="btn-choice active" onclick="setGender(this,'mezczyzna')">Mężczyzna</button>
+      <button class="btn-choice" onclick="setGender(this,'kobieta')">Kobieta</button>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Czas przygotowania</label>
+    <div class="btn-row">
+      <button class="btn-choice" onclick="setWeeks(this,4)">4 tygodnie</button>
+      <button class="btn-choice active" onclick="setWeeks(this,8)">8 tygodni</button>
+      <button class="btn-choice" onclick="setWeeks(this,12)">12 tygodni</button>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">Aktualne wyniki testów (opcjonalnie – im więcej podasz, tym lepszy plan)</p>
+
+  <div id="testFields"></div>
+
+  <hr class="divider">
+
+  <button class="btn-generate" id="btnGenerate" onclick="generate()">
+    ⚡ Generuj plan treningowy AI
+  </button>
+
+  <div id="plan-output"></div>
+</section>
+
+<!-- ══════════════════════════════════
+     FOOTER
+═══════════════════════════════════ -->
+
+<footer>
+  <p>MundurowyPlan.pl · Kontakt: <a href="mailto:kontakt@mundurowyplan.pl">kontakt@mundurowyplan.pl</a></p>
+  <p style="margin-top:8px;font-size:12px;">Po płatności na Buy Me a Coffee wyślij nam wiadomość – otrzymasz kod dostępu w ciągu kilku minut.</p>
+</footer>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════ -->
+
+<script>
+  // ── KONFIGURACJA ──────────────────────────────────────────
+  const API_KEY = 'WSTAW_TUTAJ_SWOJ_KLUCZ_ANTHROPIC'; // ← Twój klucz API
+
+  // ── SYSTEM KODÓW ──────────────────────────────────────────
+  // Kody są hashowane (SHA-256) – w pliku HTML przechowywane są
+  // tylko hashe, nie oryginalne kody. Nawet jak ktoś zobaczy kod
+  // źródłowy strony, nie odgadnie prawidłowych kodów.
+  //
+  // JAK DODAĆ NOWY KOD:
+  // 1. Otwórz stronę i dopisz ?admin=1 do URL
+  // 2. Wygeneruj kod w panelu admina
+  // 3. Skopiuj hash i wklej do tablicy poniżej
+  // ─────────────────────────────────────────────────────────
+
+  // Poniżej wklej SHA-256 hashe kodów (generowane w panelu admina)
+  // Format: { hash: "sha256...", weeks: 4|8|12 }
+  const VALID_HASHES = [
+    // Przykłady startowe – zastąp własnymi po wygenerowaniu w panelu admina
+    // { hash: "abc123...", weeks: 4 },
+    // { hash: "def456...", weeks: 8 },
+  ];
+
+  // ── FUNKCJA HASHOWANIA ────────────────────────────────────
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256',
+      new TextEncoder().encode(str.toUpperCase().trim()));
+    return Array.from(new Uint8Array(buf))
+      .map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  // ── GENERATOR KODÓW (losowy, kryptograficzny) ─────────────
+  function generateCode(weeks) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // bez mylących 0/O/1/I
+    const prefix = { 4: 'M4', 8: 'M8', 12: 'MC' }[weeks] || 'MX';
+    let rand = '';
+    const arr = new Uint8Array(8);
+    crypto.getRandomValues(arr);
+    arr.forEach(b => rand += chars[b % chars.length]);
+    // Format: M8-XXXX-XXXX (czytelny, unikalny)
+    return prefix + '-' + rand.slice(0,4) + '-' + rand.slice(4,8);
+  }
+  // ─────────────────────────────────────────────────────────
+
+  const TESTS = {
+    'Wojsko Polskie': [
+      { id:'bieg',     label:'Bieg 3 km (min:sek)',       ph:'np. 14:30' },
+      { id:'pompki',   label:'Pompki (ilość w 2 min)',     ph:'np. 35' },
+      { id:'brzuszki', label:'Brzuszki (ilość w 2 min)',   ph:'np. 40' },
+    ],
+    'Policja': [
+      { id:'bieg',     label:'Bieg 1000 m (min:sek)',      ph:'np. 4:30' },
+      { id:'pompki',   label:'Pompki (ilość)',              ph:'np. 20' },
+      { id:'brzuszki', label:'Brzuszki (ilość w 30 sek)',  ph:'np. 18' },
+      { id:'skok',     label:'Skok w dal z miejsca (cm)',  ph:'np. 180' },
+    ],
+    'Straż Pożarna': [
+      { id:'bieg',         label:'Bieg 3 km (min:sek)',        ph:'np. 15:00' },
+      { id:'pompki',       label:'Pompki (ilość)',              ph:'np. 25' },
+      { id:'podciaganie',  label:'Podciąganie na drążku',      ph:'np. 6' },
+    ],
+  };
+
+  let state = { service: 'Wojsko Polskie', gender: 'mezczyzna', weeks: 8 };
+
+  // ── UNLOCK ───────────────────────────────────────────────
+  async function unlock() {
+    const btn = document.querySelector('.btn-unlock');
+    btn.textContent = '⏳';
+    btn.disabled = true;
+
+    const code = document.getElementById('codeInput').value.trim();
+    const hash = await sha256(code);
+
+    const match = VALID_HASHES.find(h => h.hash === hash);
+    btn.textContent = 'Odblokuj →';
+    btn.disabled = false;
+
+    if (match) {
+      const foundWeeks = match.weeks;
+      state.weeks = foundWeeks;
+      document.getElementById('paywallCard').style.display = 'none';
+      const unlockCard = document.querySelector('.paywall-card[style]');
+      if (unlockCard) unlockCard.style.display = 'none';
+      document.getElementById('generator').classList.add('visible');
+      document.querySelectorAll('[onclick^="setWeeks"]').forEach(b => {
+        b.classList.remove('active');
+        const w = parseInt(b.getAttribute('onclick').match(/\d+/)[0]);
+        if (w === foundWeeks) { b.classList.add('active'); b.style.pointerEvents='none'; b.style.opacity='1'; }
+        else { b.style.opacity='0.4'; b.style.pointerEvents='none'; }
+      });
+      renderTestFields();
+      document.getElementById('generator').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('successBanner').textContent =
+        '✅ Dostęp odblokowany! Plan na ' + foundWeeks + ' tygodni. Wypełnij formularz poniżej.';
+    } else {
+      const err = document.getElementById('errorMsg');
+      err.style.display = 'block';
+      setTimeout(() => err.style.display = 'none', 3000);
+    }
+  }
+
+  // ── FORMULARZ ─────────────────────────────────────────────
+  function setService(btn, val) {
+    document.querySelectorAll('.service-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.service = val;
+    renderTestFields();
+  }
+
+  function setGender(btn, val) {
+    document.querySelectorAll('[onclick^="setGender"]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.gender = val;
+  }
+
+  function setWeeks(btn, val) {
+    document.querySelectorAll('[onclick^="setWeeks"]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.weeks = val;
+  }
+
+  function renderTestFields() {
+    const tests = TESTS[state.service] || [];
+    document.getElementById('testFields').innerHTML = tests.map(t => `
+      <div class="form-group">
+        <label class="form-label">${t.label}</label>
+        <input type="text" class="form-input" id="test_${t.id}" placeholder="${t.ph}">
+      </div>
+    `).join('');
+  }
+
+  // ── GENERATE ──────────────────────────────────────────────
+  async function generate() {
+    const age    = document.getElementById('age').value.trim();
+    const weight = document.getElementById('weight').value.trim();
+    if (!age || !weight) { alert('Podaj wiek i wagę!'); return; }
+
+    const tests = TESTS[state.service] || [];
+    const results = tests
+      .map(t => { const v = document.getElementById('test_'+t.id)?.value.trim(); return v ? t.label+': '+v : null; })
+      .filter(Boolean).join(', ');
+
+    const prompt =
+      'Jestes ekspertem od przygotowania fizycznego do sluzb mundurowych w Polsce. ' +
+      'Odpowiedz TYLKO czystym JSON, bez tekstu przed ani po, bez markdown.\n' +
+      'Sluzba: ' + state.service + '\n' +
+      'Wiek: ' + age + ' lat, waga: ' + weight + ' kg, plec: ' + state.gender + '\n' +
+      'Wyniki testow: ' + (results || 'brak') + '\n' +
+      'Tygodnie: ' + state.weeks + '\n\n' +
+      'Struktura JSON (wypelnij dla WSZYSTKICH ' + state.weeks + ' tygodni, kazdy tydzien 3 treningi):\n' +
+      '{"ocena":"string","szansa_zdania":"np. 65%","kluczowe_slabosci":["s1","s2"],' +
+      '"plan":[{"tydzien":1,"faza":"string","cel":"string","treningi":[' +
+      '{"dzien":"Poniedzialek","typ":"string","cwiczenia":[{"nazwa":"string","serie":3,"powtorzenia":"string","przerwa":"string"}]},' +
+      '{"dzien":"Sroda","typ":"string","cwiczenia":[{"nazwa":"string","serie":3,"powtorzenia":"string","przerwa":"string"}]},' +
+      '{"dzien":"Piatek","typ":"string","cwiczenia":[{"nazwa":"string","serie":3,"powtorzenia":"string","przerwa":"string"}]}' +
+      ']}],' +
+      '"wskazowki":["s1","s2","s3"],"dieta_skrot":"string"}';
+
+    const btn = document.getElementById('btnGenerate');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> AI generuje Twój plan...';
+    document.getElementById('plan-output').innerHTML = '';
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': API_KEY,
+          'anthropic-version': '2023-06-01',
+        },
+        body: JSON.stringify({
+          model: 'claude-haiku-4-5-20251001',
+          max_tokens: 8000,
+          messages: [{ role: 'user', content: prompt }],
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || 'HTTP ' + res.status);
+
+      const text = (data.content || []).map(i => i.text || '').join('');
+      const j1 = text.indexOf('{'), j2 = text.lastIndexOf('}');
+      if (j1 === -1) throw new Error('Brak JSON w odpowiedzi');
+      const plan = JSON.parse(text.slice(j1, j2 + 1));
+      renderPlan(plan);
+    } catch(e) {
+      document.getElementById('plan-output').innerHTML =
+        '<div style="color:#e74c3c;background:#2a1010;border:1px solid #5a2020;border-radius:8px;padding:16px;margin-top:16px;">' +
+        '❌ Błąd: ' + e.message + '</div>';
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '⚡ Generuj ponownie';
+    }
+  }
+
+  // ── RENDER PLAN ───────────────────────────────────────────
+  function renderPlan(p) {
+    lastPlan = p;
+    const out = document.getElementById('plan-output');
+    out.innerHTML = `
+      <div class="plan-header">
+        <div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:8px;letter-spacing:.05em;text-transform:uppercase;">Ocena formy</p>
+          <p style="font-size:15px;line-height:1.6;max-width:420px;">${p.ocena||''}</p>
+          ${p.kluczowe_slabosci?.length ? `
+          <div class="weakness-tags">
+            ${p.kluczowe_slabosci.map(s=>`<span class="weakness-tag">${s}</span>`).join('')}
+          </div>` : ''}
+        </div>
+        <div style="text-align:center;flex-shrink:0;">
+          <div class="plan-chance">${p.szansa_zdania||'?'}</div>
+          <div class="plan-chance-label">szansa zdania</div>
+        </div>
+      </div>
+
+      ${(p.plan||[]).map(t => `
+        <div class="week-card">
+          <div class="week-header">
+            <div>
+              <span class="week-num">Tydzień ${t.tydzien}</span>
+              <span class="week-phase" style="margin-left:12px;">${t.faza||''}</span>
+            </div>
+            <span class="week-goal">${t.cel||''}</span>
+          </div>
+          <div class="week-body">
+            ${(t.treningi||[]).map(tr => `
+              <div class="training-block">
+                <div class="training-day">
+                  <span class="day-badge">${tr.dzien}</span>
+                  <span class="day-type">${tr.typ}</span>
+                </div>
+                ${(tr.cwiczenia||[]).map(c => `
+                  <div class="exercise-row">
+                    <span class="ex-name">${c.nazwa}</span>
+                    <span class="ex-series">${c.serie} serie</span>
+                    <span class="ex-reps">${c.powtorzenia}</span>
+                    <span class="ex-rest">${c.przerwa}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+
+      ${p.wskazowki?.length ? `
+        <div class="tips-card">
+          <div class="tips-title">💡 Wskazówki</div>
+          ${p.wskazowki.map((w,i)=>`
+            <div class="tip-row"><span class="tip-num">${i+1}.</span><span>${w}</span></div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      ${p.dieta_skrot ? `
+        <div class="tips-card">
+          <div class="tips-title">🥗 Dieta & Regeneracja</div>
+          <p style="font-size:14px;color:#b8b4ac;line-height:1.7;">${p.dieta_skrot}</p>
+        </div>
+      ` : ''}
+
+      <div style="text-align:center;margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+        <button class="btn-generate" style="max-width:320px;" onclick="generate()">🔄 Wygeneruj nowy plan</button>
+        <button class="btn-download" onclick="downloadPlan()">⬇ Pobierz plan (TXT)</button>
+      </div>
+    `;
+
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── DOWNLOAD PLAN ─────────────────────────────────────────
+  let lastPlan = null;
+
+  function downloadPlan() {
+    if (!lastPlan) { alert('Najpierw wygeneruj plan!'); return; }
+    const p = lastPlan;
+    let txt = '';
+    txt += '══════════════════════════════════════════\n';
+    txt += '   MUNDUROWY PLAN TRENINGOWY AI\n';
+    txt += '══════════════════════════════════════════\n\n';
+    txt += 'SŁUŻBA: ' + state.service + '\n';
+    txt += 'CZAS: ' + state.weeks + ' tygodni\n\n';
+    txt += '──────────────────────────────────────────\n';
+    txt += 'OCENA FORMY: ' + (p.ocena||'') + '\n';
+    txt += 'SZANSA ZDANIA: ' + (p.szansa_zdania||'') + '\n';
+    if (p.kluczowe_slabosci?.length) txt += 'DO POPRAWY: ' + p.kluczowe_slabosci.join(', ') + '\n';
+    txt += '──────────────────────────────────────────\n\n';
+
+    (p.plan||[]).forEach(t => {
+      txt += '▌ TYDZIEŃ ' + t.tydzien + ' – ' + (t.faza||'') + '\n';
+      txt += '  Cel: ' + (t.cel||'') + '\n\n';
+      (t.treningi||[]).forEach(tr => {
+        txt += '  [' + tr.dzien + '] ' + (tr.typ||'') + '\n';
+        (tr.cwiczenia||[]).forEach(c => {
+          txt += '    • ' + c.nazwa + ' – ' + c.serie + ' serie × ' + c.powtorzenia + ' (przerwa: ' + c.przerwa + ')\n';
+        });
+        txt += '\n';
+      });
+    });
+
+    if (p.wskazowki?.length) {
+      txt += '──────────────────────────────────────────\n';
+      txt += 'WSKAZÓWKI:\n';
+      p.wskazowki.forEach((w,i) => txt += (i+1) + '. ' + w + '\n');
+      txt += '\n';
+    }
+    if (p.dieta_skrot) {
+      txt += '──────────────────────────────────────────\n';
+      txt += 'DIETA & REGENERACJA:\n' + p.dieta_skrot + '\n';
+    }
+    txt += '\n══════════════════════════════════════════\n';
+    txt += 'Wygenerowano przez MundurowyPlan.pl\n';
+
+    const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'plan-treningowy-' + state.service.replace(/ /g,'-').toLowerCase() + '-' + state.weeks + 'tygodni.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Inicjalizacja pól testowych
+  renderTestFields();
+</script>
+
+<!-- ══════════════════════════════════
+     PANEL ADMINA (widoczny tylko po ?admin=1)
+═══════════════════════════════════ -->
+
+<div id="adminPanel" style="display:none;position:fixed;bottom:24px;right:24px;z-index:9999;
+  background:#1a1a16;border:2px solid #c8a84b;border-radius:14px;padding:24px;
+  width:340px;box-shadow:0 20px 60px rgba(0,0,0,0.6);font-family:'DM Sans',sans-serif;">
+  <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#c8a84b;margin-bottom:16px;">
+    🔐 Panel Admina
+  </div>
+
+  <div style="margin-bottom:14px;">
+    <div style="font-size:12px;color:#7a7a6a;margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em;">Plan</div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="adminSetWeeks(4,this)" class="admin-week-btn" style="flex:1;padding:8px;background:#2c2c26;border:2px solid #3a3a30;border-radius:6px;color:#e8e4dc;cursor:pointer;font-size:13px;font-weight:600;">4 tyg.</button>
+      <button onclick="adminSetWeeks(8,this)" class="admin-week-btn" style="flex:1;padding:8px;background:#2c2c26;border:2px solid #c8a84b;border-radius:6px;color:#c8a84b;cursor:pointer;font-size:13px;font-weight:600;">8 tyg.</button>
+      <button onclick="adminSetWeeks(12,this)" class="admin-week-btn" style="flex:1;padding:8px;background:#2c2c26;border:2px solid #3a3a30;border-radius:6px;color:#e8e4dc;cursor:pointer;font-size:13px;font-weight:600;">12 tyg.</button>
+    </div>
+  </div>
+
+  <button onclick="adminGenerate()" style="width:100%;padding:13px;background:#4a5c3a;color:#f5f0e8;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:14px;letter-spacing:.03em;">
+    ⚡ Generuj nowy kod
+  </button>
+
+  <!-- Wynik -->
+
+  <div id="adminResult" style="display:none;background:#0f0f0c;border:1px solid #3a3a30;border-radius:8px;padding:14px;margin-bottom:14px;">
+    <div style="font-size:11px;color:#7a7a6a;margin-bottom:6px;text-transform:uppercase;letter-spacing:.1em;">Kod dla klienta</div>
+    <div id="adminCode" style="font-size:20px;font-weight:800;color:#c8a84b;letter-spacing:.1em;margin-bottom:10px;"></div>
+    <div style="font-size:11px;color:#7a7a6a;margin-bottom:6px;text-transform:uppercase;letter-spacing:.1em;">Hash do wklejenia w index.html</div>
+    <div id="adminHash" style="font-size:10px;color:#aaa;word-break:break-all;font-family:monospace;background:#1a1a16;padding:8px;border-radius:4px;margin-bottom:10px;"></div>
+    <div style="font-size:11px;color:#7a7a6a;margin-bottom:8px;">Wklej do tablicy <code style="color:#c8a84b">VALID_HASHES</code>:</div>
+    <div id="adminSnippet" style="font-size:11px;color:#6fa;font-family:monospace;background:#1a1a16;padding:8px;border-radius:4px;margin-bottom:10px;word-break:break-all;"></div>
+    <button onclick="adminCopy()" style="width:100%;padding:9px;background:#2c2c26;border:1px solid #3a3a30;border-radius:6px;color:#e8e4dc;cursor:pointer;font-size:13px;">
+      📋 Kopiuj snippet
+    </button>
+  </div>
+
+  <div style="font-size:11px;color:#555;line-height:1.5;">
+    Wyślij <strong style="color:#c8a84b">Kod dla klienta</strong> emailem.<br>
+    Wklej <strong style="color:#c8a84b">snippet</strong> do pliku index.html i wgraj na serwer.
+  </div>
+</div>
+
+<script>
+  // ── ADMIN PANEL ───────────────────────────────────────────
+  let adminWeeks = 8;
+
+  function adminSetWeeks(w, btn) {
+    adminWeeks = w;
+    document.querySelectorAll('.admin-week-btn').forEach(b => {
+      b.style.borderColor = '#3a3a30'; b.style.color = '#e8e4dc';
+    });
+    btn.style.borderColor = '#c8a84b'; btn.style.color = '#c8a84b';
+  }
+
+  async function adminGenerate() {
+    const code = generateCode(adminWeeks);
+    const hash = await sha256(code);
+    const snippet = '{ hash: "' + hash + '", weeks: ' + adminWeeks + ' },';
+
+    document.getElementById('adminCode').textContent = code;
+    document.getElementById('adminHash').textContent = hash;
+    document.getElementById('adminSnippet').textContent = snippet;
+    document.getElementById('adminResult').style.display = 'block';
+  }
+
+  function adminCopy() {
+    const snippet = document.getElementById('adminSnippet').textContent;
+    navigator.clipboard.writeText(snippet).then(() => {
+      const btn = document.querySelector('#adminPanel button:last-of-type');
+      const orig = btn.textContent;
+      btn.textContent = '✅ Skopiowano!';
+      setTimeout(() => btn.textContent = orig, 2000);
+    });
+  }
+
+  // Pokaż panel admina jeśli URL zawiera ?admin=1
+  if (new URLSearchParams(window.location.search).get('admin') === '1') {
+    document.getElementById('adminPanel').style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
